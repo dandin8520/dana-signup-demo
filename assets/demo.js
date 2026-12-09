@@ -61,12 +61,25 @@
       gate.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (!window.DEMO_PAY_URL) {
-      alert("קישור התשלום עדיין לא הוגדר בדף ההדגמה.");
-      return;
-    }
     const button = form.querySelector('button[type="submit"]');
     button.setAttribute("aria-busy", "true");
-    window.location.href = window.DEMO_PAY_URL;
+    button.disabled = true;
+    newestPayUrl().then((url) => {
+      if (url) return void (window.location.href = url);
+      button.disabled = false;
+      button.setAttribute("aria-busy", "false");
+      alert("עמוד התשלום אינו זמין כרגע. נסו שוב בעוד כמה דקות.");
+    });
   });
+
+  // The payment page is renewed every 15 minutes (pay-url.json), so read it when the button is pressed,
+  // not from the page as it was loaded or saved by the browser. The link built into the page is the fallback.
+  async function newestPayUrl() {
+    try {
+      const response = await fetch(`pay-url.json?t=${Date.now()}`, { cache: "no-store" });
+      const { url } = await response.json();
+      if (typeof url === "string" && url.startsWith("https://")) return url;
+    } catch {}
+    return window.DEMO_PAY_URL || null;
+  }
 })();
