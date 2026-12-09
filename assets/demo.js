@@ -34,6 +34,20 @@
     bubble.textContent = message;
   }
 
+  // Every visit starts with the terms not yet approved, also when the browser brings the page back from
+  // its memory (pressing Back on SUMIT's page). The filled-in details stay as they are.
+  window.addEventListener("pageshow", () => {
+    accepted = false;
+    consent.checked = false;
+    approveButton.disabled = true;
+    if (hint) hint.hidden = false;
+    body.scrollTop = 0;
+    showError("");
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = false;
+    button.setAttribute("aria-busy", "false");
+  });
+
   body.addEventListener("scroll", checkEnd);
   form.querySelector(".agreement-text-link-inline").addEventListener("click", (event) => {
     event.preventDefault();
