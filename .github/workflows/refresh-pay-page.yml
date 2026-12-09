@@ -1,11 +1,8 @@
-# Every 15 minutes: ask SUMIT for a fresh payment page and publish the demo with it, so a page that was
-# paid or has expired is replaced automatically. If SUMIT refuses, nothing is published and the last good
-# page stays live. GitHub may start a scheduled run some minutes late.
-name: Refresh SUMIT payment page
+# Publishes the demo to GitHub Pages on every change. The pay button goes to n8n
+# (https://n8n.danalivsits.com/webhook/isracard-demo-pay), which makes a new SUMIT page per press.
+name: Publish demo
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   push:
     branches: [main]
   workflow_dispatch:
@@ -27,14 +24,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Make a new SUMIT payment page
-        run: node .github/scripts/make-pay-page.mjs
-        env:
-          SUMIT_COMPANY_ID: ${{ secrets.SUMIT_COMPANY_ID }}
-          SUMIT_API_KEY: ${{ secrets.SUMIT_API_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

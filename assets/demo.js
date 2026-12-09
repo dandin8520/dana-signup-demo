@@ -1,6 +1,7 @@
 // Demo behaviour of the sign-up page, without the CRM behind it: the terms window (approve only after
-// reading to the end), the consent tick, and "continue to payment", which opens the fixed SUMIT payment page.
+// reading to the end), the consent tick, and "continue to payment", which goes to n8n for a fresh SUMIT payment page.
 (() => {
+  const PAY_ADDRESS = "https://n8n.danalivsits.com/webhook/isracard-demo-pay";
   const form = document.getElementById("demo-form");
   const consent = form.querySelector('input[name="consent"]');
   const gate = form.querySelector(".agreement-consent-gate");
@@ -78,22 +79,7 @@
     const button = form.querySelector('button[type="submit"]');
     button.setAttribute("aria-busy", "true");
     button.disabled = true;
-    newestPayUrl().then((url) => {
-      if (url) return void (window.location.href = url);
-      button.disabled = false;
-      button.setAttribute("aria-busy", "false");
-      alert("עמוד התשלום אינו זמין כרגע. נסו שוב בעוד כמה דקות.");
-    });
+    // n8n asks SUMIT for a brand-new payment page on every press and sends the visitor straight to it.
+    window.location.href = PAY_ADDRESS;
   });
-
-  // The payment page is renewed every 15 minutes (pay-url.json), so read it when the button is pressed,
-  // not from the page as it was loaded or saved by the browser. The link built into the page is the fallback.
-  async function newestPayUrl() {
-    try {
-      const response = await fetch(`pay-url.json?t=${Date.now()}`, { cache: "no-store" });
-      const { url } = await response.json();
-      if (typeof url === "string" && url.startsWith("https://")) return url;
-    } catch {}
-    return window.DEMO_PAY_URL || null;
-  }
 })();
